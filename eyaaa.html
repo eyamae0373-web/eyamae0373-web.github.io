@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<title>School Supply Budget Planner</title>
+<style>
+:root{--bg:#f4f5fb;--card:#fff;--ink:#1b1f3b;--mute:#7a809c;--line:#e6e8f4;--brand:#4f46e5;--brand2:#06b6d4;--ok:#16a34a;--warn:#f59e0b;--bad:#ef4444;--chip:#eef0fb;--shadow:0 6px 20px rgba(40,50,120,.08)}
+[data-theme="dark"]{--bg:#0e1020;--card:#171a31;--ink:#eef0ff;--mute:#9aa0c4;--line:#262a4a;--brand:#7c78ff;--brand2:#22d3ee;--ok:#34d399;--warn:#fbbf24;--bad:#ff7b7b;--chip:#1e2240;--shadow:0 6px 20px rgba(0,0,0,.35)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);max-width:520px;margin:0 auto;padding:0 14px 110px}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;color:inherit}
+button:active{transform:scale(.96)}
+
+.hero{margin:0 -14px 16px;padding:calc(env(safe-area-inset-top) + 20px) 20px 26px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border-radius:0 0 30px 30px;box-shadow:var(--shadow)}
+.top{display:flex;align-items:center;gap:12px}
+.logo{font-size:28px;background:rgba(255,255,255,.2);width:48px;height:48px;border-radius:14px;display:grid;place-items:center}
+.top div.t{flex:1}
+.hero h1{font-size:19px;line-height:1.2}
+.hero p{font-size:12px;opacity:.85}
+#theme{background:rgba(255,255,255,.2);width:42px;height:42px;font-size:18px;border-radius:50%}
+.main{display:flex;align-items:center;gap:18px;margin-top:20px}
+.ring{position:relative;width:118px;height:118px;flex:none}
+.ring svg{width:100%;height:100%}
+.trk{fill:none;stroke:rgba(255,255,255,.25);stroke-width:9}
+#ring{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .5s}
+.ring .pct{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:22px;font-weight:800;line-height:1}
+.ring small{display:block;font-size:10px;font-weight:500;opacity:.85;margin-top:2px}
+.nums{flex:1}
+.nums .lbl{font-size:12px;opacity:.85}
+.nums .left{font-size:30px;font-weight:800;line-height:1.1}
+.mini{display:flex;gap:14px;margin-top:8px;font-size:11px}
+.mini b{display:block;font-size:14px}
+
+.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+h2{font-size:16px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+h2 .count{margin-left:auto;font-size:12px;background:var(--chip);color:var(--mute);padding:3px 9px;border-radius:20px;font-weight:600}
+.field{display:flex;align-items:center;gap:8px;background:var(--chip);border:2px solid transparent;border-radius:14px;padding:0 14px}
+.field:focus-within{border-color:var(--brand)}
+.field span{font-size:18px;color:var(--mute)}
+input{width:100%;font:inherit;font-size:16px;padding:13px 0;border:0;background:none;color:var(--ink);outline:0;min-width:0}
+.scroll{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:2px}
+.scroll button{background:var(--chip);padding:9px 14px;font-size:13px;font-weight:600;white-space:nowrap;color:var(--brand)}
+.packs button{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff}
+
+.tab{background:var(--chip)!important;color:var(--mute)!important}
+.tab.on{background:var(--brand)!important;color:#fff!important}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.sup{background:var(--chip);padding:12px 4px 10px;text-align:center;position:relative;border:2px solid transparent}
+.sup.has{border-color:var(--brand)}
+.sup .ic{font-size:30px;display:block;transition:transform .2s}
+.sup.pop .ic{transform:scale(1.35)}
+.sup .nm{font-size:12px;display:block;margin-top:4px;font-weight:600}
+.sup .pr{font-size:12px;font-weight:700;color:var(--brand)}
+.sup .cnt{position:absolute;top:-6px;right:-4px;background:var(--ok);color:#fff;font-size:11px;font-weight:800;border-radius:12px;min-width:22px;height:22px;display:none;place-items:center;padding:0 6px}
+.none{grid-column:1/-1;text-align:center;color:var(--mute);font-size:14px;padding:14px}
+
+.row{display:flex;gap:8px}
+.row .field{flex:1;min-width:0}
+.btn{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:14px;font-weight:700;width:100%;margin-top:10px}
+.btn.ghost{background:var(--chip);color:var(--ink);margin-top:0}
+.btn.danger{background:var(--chip);color:var(--bad);margin-top:0}
+.two{display:flex;gap:8px;margin-top:12px}
+
+.item{display:flex;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.chk{background:none;font-size:22px;padding:0;width:30px;flex:none}
+.item .ic{font-size:22px;background:var(--chip);border-radius:14px;width:42px;height:42px;display:grid;place-items:center;flex:none}
+.item .n{flex:1;min-width:0;font-weight:700;font-size:14px}
+.item small{display:block;color:var(--mute);font-weight:500;font-size:12px}
+.item.done .n,.item.done .sub{text-decoration:line-through;opacity:.5}
+.qty{display:flex;align-items:center;gap:5px}
+.qty button{width:26px;height:26px;background:var(--chip);font-size:15px;font-weight:700;border-radius:9px}
+.qty span{min-width:16px;text-align:center;font-weight:700;font-size:14px}
+.sub{font-size:13px;font-weight:700;min-width:60px;text-align:right}
+.del{background:none;font-size:14px;padding:4px;opacity:.7}
+.empty{text-align:center;color:var(--mute);font-size:14px;padding:18px 0}
+.empty .ic{font-size:40px;display:block;margin-bottom:6px}
+
+.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;padding:10px 14px calc(env(safe-area-inset-bottom) + 10px);background:var(--card);box-shadow:0 -6px 20px rgba(40,50,120,.12);border-radius:22px 22px 0 0;display:flex;align-items:center;gap:12px;z-index:5}
+.bar .t{flex:1}
+.bar .t small{color:var(--mute);font-size:11px}
+.bar .t b{font-size:19px;display:block}
+.pill{padding:9px 14px;font-size:12px;font-weight:700;border-radius:20px;background:var(--chip);color:var(--mute);max-width:190px;text-align:center;line-height:1.2}
+.pill.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.pill.warn{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)}
+.pill.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+#toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);background:#1b1f3b;color:#fff;padding:10px 18px;border-radius:24px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:9;display:flex;gap:12px;align-items:center;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast button{background:none;color:#7dd3fc;font-weight:700;padding:0;font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="top">
+    <div class="logo">🎒</div>
+    <div class="t"><h1>School Supply Budget Planner</h1><p>Plan before you shop</p></div>
+    <button id="theme">🌙</button>
+  </div>
+  <div class="main">
+    <div class="ring">
+      <svg viewBox="0 0 100 100">
+        <circle class="trk" cx="50" cy="50" r="44"/>
+        <circle id="ring" cx="50" cy="50" r="44" transform="rotate(-90 50 50)"/>
+      </svg>
+      <div class="pct"><div><span id="pct">0%</span><small>used</small></div></div>
+    </div>
+    <div class="nums">
+      <div class="lbl">Money left</div>
+      <div class="left" id="left">₱0.00</div>
+      <div class="mini">
+        <div><span>Budget</span><b id="sBudget">₱0</b></div>
+        <div><span>Planned</span><b id="sTotal">₱0</b></div>
+        <div><span>Bought</span><b id="sBought">₱0</b></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>💰 Your budget</h2>
+  <div class="field"><span>₱</span><input id="budget" type="number" inputmode="decimal" min="0" placeholder="Enter your budget"></div>
+  <div class="scroll" id="presets"></div>
+</div>
+
+<div class="card">
+  <h2>🎁 Quick packs</h2>
+  <div class="scroll packs" id="packs" style="margin-top:0"></div>
+</div>
+
+<div class="card">
+  <h2>🛒 Supplies</h2>
+  <div class="field"><span>🔍</span><input id="search" placeholder="Search supplies"></div>
+  <div class="scroll" id="tabs"></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="card">
+  <h2>✏️ Add your own item</h2>
+  <div class="row">
+    <div class="field"><span>📦</span><input id="cname" placeholder="Item name"></div>
+    <div class="field" style="max-width:130px"><span>₱</span><input id="cprice" type="number" inputmode="decimal" min="0" placeholder="Price"></div>
+  </div>
+  <button class="btn" id="addCustom">➕ Add item</button>
+</div>
+
+<div class="card">
+  <h2>📋 Shopping list <span class="count" id="itemCount">0 items</span></h2>
+  <div id="list"></div>
+  <div class="two">
+    <button class="btn ghost" id="share" style="flex:1">📤 Share</button>
+    <button class="btn danger" id="clear" style="flex:1">🗑️ Clear</button>
+  </div>
+</div>
+
+<div class="bar">
+  <div class="t"><small>Total cost</small><b id="barTotal">₱0.00</b></div>
+  <div class="pill" id="pill">Enter your budget</div>
+</div>
+<div id="toast"><span id="toastMsg"></span><button id="undo" style="display:none">Undo</button></div>
+
+<script>
+var CATS=["All","Paper","Writing","Tools","Gear"];
+var SUPPLIES=[
+ ["Notebook",25,"📓","Paper"],["Pad Paper",40,"📄","Paper"],["Yellow Pad",35,"📒","Paper"],
+ ["Bond Paper",220,"📃","Paper"],["Index Cards",20,"🗂️","Paper"],
+ ["Ballpen",10,"🖊️","Writing"],["Pencil",8,"✏️","Writing"],["Eraser",12,"🧽","Writing"],
+ ["Crayons",60,"🖍️","Writing"],["Highlighter",25,"🖌️","Writing"],["Marker",30,"🖋️","Writing"],
+ ["Ruler",15,"📏","Tools"],["Scissors",35,"✂️","Tools"],["Glue",20,"🧴","Tools"],
+ ["Calculator",250,"🧮","Tools"],["Stapler",90,"📌","Tools"],["Paper Clips",15,"📎","Tools"],
+ ["Bag",350,"🎒","Gear"],["Lunch Box",180,"🍱","Gear"],["Water Bottle",200,"🥤","Gear"],
+ ["Umbrella",220,"☂️","Gear"],["ID Lace",30,"🏷️","Gear"]
+];
+var PACKS=[
+ ["🧒 Elementary",[["Notebook",5],["Pad Paper",2],["Ballpen",3],["Pencil",5],["Eraser",2],["Ruler",1],["Crayons",1],["Scissors",1],["Glue",1],["Bag",1]]],
+ ["📘 High School",[["Notebook",8],["Pad Paper",2],["Ballpen",5],["Pencil",3],["Highlighter",2],["Marker",2],["Ruler",1],["Calculator",1],["Bag",1],["Water Bottle",1]]],
+ ["🎓 College",[["Notebook",6],["Yellow Pad",3],["Ballpen",6],["Highlighter",3],["Calculator",1],["Stapler",1],["Paper Clips",1],["Bond Paper",1],["Bag",1],["Umbrella",1]]]
+];
+var CIRC=2*Math.PI*44;
+var list=[],budget=0,cat="All",query="",snapshot=null;
+var $=function(id){return document.getElementById(id)};
+var peso=function(n){return "₱"+n.toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2})};
+var pesoS=function(n){return "₱"+n.toLocaleString("en-PH",{maximumFractionDigits:0})};
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function find(name){for(var i=0;i<SUPPLIES.length;i++)if(SUPPLIES[i][0]===name)return SUPPLIES[i]}
+
+function save(){try{localStorage.setItem("sbp4",JSON.stringify({list:list,budget:budget}))}catch(e){}}
+function load(){try{var d=JSON.parse(localStorage.getItem("sbp4"));if(d){list=d.list||[];budget=d.budget||0;$("budget").value=budget||""}}catch(e){}}
+
+/* toast with optional undo */
+var tt;
+function toast(msg,canUndo){
+  $("toastMsg").textContent=msg;
+  $("undo").style.display=canUndo?"block":"none";
+  $("toast").classList.add("show");
+  clearTimeout(tt);tt=setTimeout(function(){$("toast").classList.remove("show")},canUndo?3500:1600);
+}
+function keep(){snapshot=JSON.stringify(list)}
+$("undo").onclick=function(){if(snapshot){list=JSON.parse(snapshot);snapshot=null;render();$("toast").classList.remove("show")}};
+function buzz(){try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
+
+function addItem(name,price,icon,qty,quiet){
+  qty=qty||1;
+  var found=false;
+  list.forEach(function(it){if(it.name===name&&it.price===price){it.qty+=qty;found=true}});
+  if(!found)list.push({name:name,price:price,icon:icon,qty:qty,done:false});
+  if(!quiet){buzz();toast(icon+" "+name+" added")}
+  render();
+}
+
+/* builders */
+function buildGrid(){
+  var g=$("grid");g.innerHTML="";var shown=0;
+  SUPPLIES.forEach(function(s,i){
+    if(cat!=="All"&&s[3]!==cat)return;
+    if(query&&s[0].toLowerCase().indexOf(query)<0)return;
+    shown++;
+    var b=document.createElement("button");
+    b.className="sup";b.id="sup"+i;
+    b.innerHTML='<span class="cnt" id="cnt'+i+'"></span><span class="ic">'+s[2]+'</span><span class="nm">'+s[0]+'</span><span class="pr">₱'+s[1]+'</span>';
+    b.onclick=function(){addItem(s[0],s[1],s[2]);b.classList.add("pop");setTimeout(function(){b.classList.remove("pop")},180)};
+    g.appendChild(b);
+  });
+  if(!shown)g.innerHTML='<div class="none">No supplies found. Add it as your own item below.</div>';
+}
+function buildTabs(){
+  $("tabs").innerHTML="";
+  CATS.forEach(function(c){
+    var b=document.createElement("button");
+    b.className="tab"+(c===cat?" on":"");b.textContent=c;
+    b.onclick=function(){cat=c;buildTabs();buildGrid();render()};
+    $("tabs").appendChild(b);
+  });
+}
+function buildPresets(){
+  [500,1000,1500,2000,3000].forEach(function(v){
+    var b=document.createElement("button");b.textContent="₱"+v;
+    b.onclick=function(){budget=v;$("budget").value=v;render()};
+    $("presets").appendChild(b);
+  });
+  PACKS.forEach(function(p){
+    var b=document.createElement("button");b.textContent=p[0];
+    b.onclick=function(){
+      keep();
+      p[1].forEach(function(r){var s=find(r[0]);if(s)addItem(s[0],s[1],s[2],r[1],true)});
+      toast(p[0]+" pack added",true);
+    };
+    $("packs").appendChild(b);
+  });
+}
+
+/* main render */
+function render(){
+  var total=0,bought=0,qtyAll=0,html="";
+  list.forEach(function(it,i){
+    var sub=it.price*it.qty;total+=sub;qtyAll+=it.qty;if(it.done)bought+=sub;
+    html+='<div class="item'+(it.done?' done':'')+'">'+
+    '<button class="chk" data-a="c" data-i="'+i+'">'+(it.done?'✅':'⬜')+'</button>'+
+    '<div class="ic">'+it.icon+'</div>'+
+    '<div class="n">'+esc(it.name)+'<small>'+peso(it.price)+' each</small></div>'+
+    '<div class="qty"><button data-a="m" data-i="'+i+'">−</button><span>'+it.qty+'</span><button data-a="p" data-i="'+i+'">+</button></div>'+
+    '<div class="sub">'+pesoS(sub)+'</div><button class="del" data-a="d" data-i="'+i+'">❌</button></div>';
+  });
+  $("list").innerHTML=html||'<div class="empty"><span class="ic">🛍️</span>Your list is empty.<br>Tap a supply or pick a quick pack.</div>';
+  $("itemCount").textContent=qtyAll+(qtyAll===1?" item":" items");
+
+  var counts={};list.forEach(function(it){counts[it.name]=(counts[it.name]||0)+it.qty});
+  SUPPLIES.forEach(function(s,i){
+    var c=$("cnt"+i),b=$("sup"+i);if(!c)return;
+    if(counts[s[0]]){c.textContent=counts[s[0]];c.style.display="grid";b.classList.add("has")}
+    else{c.style.display="none";b.classList.remove("has")}
+  });
+
+  var left=budget-total,pct=budget>0?Math.round(total/budget*100):0;
+  $("sBudget").textContent=pesoS(budget);
+  $("sTotal").textContent=pesoS(total);
+  $("sBought").textContent=pesoS(bought);
+  $("barTotal").textContent=peso(total);
+  $("left").textContent=(left<0?"-":"")+peso(Math.abs(left));
+  $("pct").textContent=pct+"%";
+  $("ring").style.strokeDasharray=CIRC;
+  $("ring").style.strokeDashoffset=CIRC*(1-Math.min(pct,100)/100);
+
+  var p=$("pill");p.className="pill";
+  if(budget<=0){p.textContent="👆 Enter your budget"}
+  else if(total>budget){p.className="pill bad";p.textContent="⚠️ Over by "+peso(total-budget)}
+  else if(pct>85){p.className="pill warn";p.textContent="😬 Almost at your limit"}
+  else{p.className="pill ok";p.textContent="✅ Within budget"}
+  save();
+}
+
+/* events */
+$("budget").oninput=function(){budget=Math.max(0,parseFloat(this.value)||0);render()};
+$("search").oninput=function(){query=this.value.trim().toLowerCase();buildGrid();render()};
+$("addCustom").onclick=function(){
+  var n=$("cname").value.trim(),p=parseFloat($("cprice").value);
+  if(!n||isNaN(p)||p<0){toast("⚠️ Enter a name and a valid price");return}
+  addItem(n,p,"📦");$("cname").value="";$("cprice").value="";
+};
+$("list").onclick=function(e){
+  var t=e.target.closest("button");if(!t)return;
+  var a=t.getAttribute("data-a"),i=+t.getAttribute("data-i");
+  if(a==="c")list[i].done=!list[i].done;
+  if(a==="p")list[i].qty++;
+  if(a==="m"){if(list[i].qty>1)list[i].qty--;else{keep();list.splice(i,1);toast("Item removed",true)}}
+  if(a==="d"){keep();list.splice(i,1);toast("Item removed",true)}
+  render();
+};
+$("clear").onclick=function(){
+  if(!list.length)return;
+  keep();list=[];render();toast("🗑️ List cleared",true);
+};
+$("share").onclick=function(){
+  if(!list.length){toast("Your list is empty");return}
+  var total=0,txt="🎒 School Supply List\n";
+  list.forEach(function(it){total+=it.price*it.qty;txt+=(it.done?"✅ ":"⬜ ")+it.name+" x"+it.qty+" = "+peso(it.price*it.qty)+"\n"});
+  txt+="\nTotal: "+peso(total)+"\nBudget: "+peso(budget);
+  if(navigator.share){navigator.share({text:txt}).catch(function(){})}
+  else{
+    try{navigator.clipboard.writeText(txt).then(function(){toast("📤 List copied")},fb)}catch(e){fb()}
+  }
+  function fb(){var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("📤 List copied")}catch(e){toast("Copy not supported")}ta.remove()}
+};
+
+/* theme */
+function setTheme(t){
+  document.documentElement.setAttribute("data-theme",t);
+  $("theme").textContent=t==="dark"?"☀️":"🌙";
+  try{localStorage.setItem("sbp-theme",t)}catch(e){}
+}
+$("theme").onclick=function(){setTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark")};
+var saved=null;try{saved=localStorage.getItem("sbp-theme")}catch(e){}
+setTheme(saved||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
+
+load();buildTabs();buildGrid();buildPresets();render();
+</script>
+</body>
+</html>
